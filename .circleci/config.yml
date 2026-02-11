@@ -1,0 +1,33 @@
+version: 2.1
+
+jobs:
+  terratest:
+    docker:
+      - image: cimg/go:1.22
+    environment:
+      AWS_DEFAULT_REGION: ap-south-1
+    steps:
+      - checkout
+
+      - run:
+          name: Install Terraform
+          command: |
+            wget https://releases.hashicorp.com/terraform/1.7.5/terraform_1.7.5_linux_amd64.zip
+            unzip terraform_1.7.5_linux_amd64.zip
+            sudo mv terraform /usr/local/bin/
+            terraform --version
+
+      - run:
+          name: Download Go dependencies
+          command: |
+            go mod download
+
+      - run:
+          name: Run Terratest
+          command: |
+            go test ./test -v
+
+workflows:
+  terratest-workflow:
+    jobs:
+      - terratest
